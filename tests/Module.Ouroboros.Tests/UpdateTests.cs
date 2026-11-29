@@ -1,7 +1,7 @@
 using System.Security.Cryptography;
-using Ouroboros;
+using Cdax.Ouroboros;
 
-namespace Ouroboros.Tests;
+namespace Cdax.Ouroboros.Tests;
 
 public sealed class UpdateTests
 {

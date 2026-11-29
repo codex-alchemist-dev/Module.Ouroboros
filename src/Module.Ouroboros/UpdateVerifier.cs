@@ -1,6 +1,6 @@
 using System.Security.Cryptography;
 
-namespace Ouroboros;
+namespace Cdax.Ouroboros;
 
 /// <summary>
 /// Verifies a signature over a package with the publisher's signing key. This is the contract only: each consumer

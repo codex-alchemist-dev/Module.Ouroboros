@@ -1,4 +1,4 @@
-namespace Ouroboros;
+namespace Cdax.Ouroboros;
 
 /// <summary>
 /// One release offered by an update feed. The feed is untrusted until the package hash and the signature both

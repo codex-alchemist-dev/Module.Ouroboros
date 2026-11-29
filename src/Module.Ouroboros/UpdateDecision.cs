@@ -1,4 +1,4 @@
-namespace Ouroboros;
+namespace Cdax.Ouroboros;
 
 /// <summary>Why an offered update is refused. Refusals are always explicit, never silent.</summary>
 public enum UpdateRefusal

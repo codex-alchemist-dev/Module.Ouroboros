@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace Ouroboros;
+namespace Cdax.Ouroboros;
 
 /// <summary>
 /// A SemVer version in the form <c>MAJOR.MINOR.PATCH</c>, with an optional <c>-prerelease</c> and an optional
