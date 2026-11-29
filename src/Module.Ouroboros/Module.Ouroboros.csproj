@@ -1,0 +1,7 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <RootNamespace>Ouroboros</RootNamespace>
+    <AssemblyName>Module.Ouroboros</AssemblyName>
+    <Description>Release version logic, update decisions and package verification contracts for staged, signed releases. Contracts and pure logic only; feed fetchers, installers and signature providers live in consumers.</Description>
+  </PropertyGroup>
+</Project>
