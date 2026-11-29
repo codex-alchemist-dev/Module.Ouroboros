@@ -19,10 +19,13 @@ public readonly record struct UpdateVersion : IComparable<UpdateVersion>
         _preRelease = preRelease;
     }
 
+    /// <summary>The major version number.</summary>
     public int Major { get; }
 
+    /// <summary>The minor version number.</summary>
     public int Minor { get; }
 
+    /// <summary>The patch version number.</summary>
     public int Patch { get; }
 
     /// <summary>The pre-release tag, or empty for a release. The default value is <c>0.0.0</c>, a release.</summary>
@@ -112,14 +115,20 @@ public readonly record struct UpdateVersion : IComparable<UpdateVersion>
         return Math.Sign(string.CompareOrdinal(PreRelease, other.PreRelease));
     }
 
+    /// <summary>Formats the version as SemVer, with the pre-release tag when there is one.</summary>
+    /// <returns>The SemVer text, for example <c>1.2.3</c> or <c>1.2.3-beta.1</c>.</returns>
     public override string ToString() =>
         PreRelease.Length == 0 ? $"{Major}.{Minor}.{Patch}" : $"{Major}.{Minor}.{Patch}-{PreRelease}";
 
+    /// <summary>Returns <see langword="true"/> when <paramref name="left"/> has lower precedence than <paramref name="right"/>.</summary>
     public static bool operator <(UpdateVersion left, UpdateVersion right) => left.CompareTo(right) < 0;
 
+    /// <summary>Returns <see langword="true"/> when <paramref name="left"/> has higher precedence than <paramref name="right"/>.</summary>
     public static bool operator >(UpdateVersion left, UpdateVersion right) => left.CompareTo(right) > 0;
 
+    /// <summary>Returns <see langword="true"/> when <paramref name="left"/> has lower or equal precedence to <paramref name="right"/>.</summary>
     public static bool operator <=(UpdateVersion left, UpdateVersion right) => left.CompareTo(right) <= 0;
 
+    /// <summary>Returns <see langword="true"/> when <paramref name="left"/> has higher or equal precedence to <paramref name="right"/>.</summary>
     public static bool operator >=(UpdateVersion left, UpdateVersion right) => left.CompareTo(right) >= 0;
 }

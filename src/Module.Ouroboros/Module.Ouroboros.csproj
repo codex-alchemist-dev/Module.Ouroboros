@@ -2,6 +2,7 @@
   <PropertyGroup>
     <RootNamespace>Cdax.Ouroboros</RootNamespace>
     <AssemblyName>Module.Ouroboros</AssemblyName>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <Description>Release version logic, update decisions and package verification contracts for staged, signed releases. Contracts and pure logic only; feed fetchers, installers and signature providers live in consumers.</Description>
   </PropertyGroup>
 </Project>

@@ -1,0 +1,50 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build, test and format (.NET 11)
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet build Module.Ouroboros.slnx -c Release
+      - run: dotnet run --project tests/Module.Ouroboros.Tests -c Release
+      - run: dotnet format Module.Ouroboros.slnx --verify-no-changes
+
+  net12-preview:
+    name: Build on .NET 12 preview (advisory)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - id: setup12
+        uses: actions/setup-dotnet@v4
+        continue-on-error: true
+        with:
+          dotnet-version: 12.0.x
+          dotnet-quality: preview
+      # global.json pins the .NET 11 SDK with latestFeature roll-forward, which blocks the 12 preview SDK.
+      # Drop it for this advisory job only; the required jobs keep using it.
+      - name: Note when no .NET 12 preview SDK is published yet
+        if: steps.setup12.outcome != 'success'
+        run: echo "::notice::No .NET 12 preview SDK is available to setup-dotnet yet; advisory build skipped."
+      - name: Remove global.json for this job only
+        if: steps.setup12.outcome == 'success'
+        run: rm -f global.json
+      - name: Build on .NET 12 preview
+        if: steps.setup12.outcome == 'success'
+        run: dotnet build Module.Ouroboros.slnx -c Release -p:TargetFramework=net12.0
