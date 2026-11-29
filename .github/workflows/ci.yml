@@ -35,4 +35,7 @@ jobs:
         with:
           dotnet-version: 12.0.x
           dotnet-quality: preview
+      # global.json pins the .NET 11 SDK with latestFeature roll-forward, which blocks the 12 preview SDK.
+      # Drop it for this advisory job only; the required jobs keep using it.
+      - run: rm -f global.json
       - run: dotnet build Module.Ouroboros.slnx -c Release -p:TargetFramework=net12.0
