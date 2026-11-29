@@ -7,9 +7,16 @@ namespace Cdax.Ouroboros;
 /// </summary>
 public enum ReleaseChannel
 {
+    /// <summary>The production channel. The default.</summary>
     Stable,
+
+    /// <summary>Pre-release builds for testers.</summary>
     Beta,
+
+    /// <summary>Automated builds from the newest commit.</summary>
     Nightly,
+
+    /// <summary>Long-term support builds.</summary>
     Lts,
 }
 

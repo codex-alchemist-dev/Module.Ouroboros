@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build-test:
+    name: Build, test and format (.NET 11)
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+      - run: dotnet build Module.Ouroboros.slnx -c Release
+      - run: dotnet run --project tests/Module.Ouroboros.Tests -c Release
+      - run: dotnet format Module.Ouroboros.slnx --verify-no-changes
+
+  net12-preview:
+    name: Build on .NET 12 preview (advisory)
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 12.0.x
+          dotnet-quality: preview
+      - run: dotnet build Module.Ouroboros.slnx -c Release -p:TargetFramework=net12.0
