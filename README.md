@@ -20,6 +20,47 @@ Providers stay in the consuming program, so this library has no network, install
 
 Each consumer supplies its own provider and maps it onto `IUpdateSignatureVerifier` and the manifest types.
 
+## Usage
+
+Parse, compare and decide:
+
+```csharp
+using Cdax.Ouroboros;
+
+var installed = UpdateVersion.Parse("1.2.0");
+var offered = UpdateVersion.Parse("1.3.0+a1b2c3d");
+
+bool newer = offered > installed;          // true; build metadata never changes precedence
+var decision = UpdateDecision.Decide(installed, offered, new Uri("https://example.invalid/pkg.zip"));
+```
+
+Let an operator-chosen channel and a maintenance window gate an update:
+
+```csharp
+var channel = ReleaseChannels.TryParse("beta", out var parsed) ? parsed : ReleaseChannels.Default;
+
+IMaintenanceWindow window = AlwaysOpenMaintenanceWindow.Instance; // hosts may supply their own
+bool mayStart = window.IsOpen(DateTimeOffset.UtcNow);
+```
+
+Accept a client that is a few releases behind. The caller counts the releases from its feed, and the limit comes from an operator setting:
+
+```csharp
+var policy = new VersionSkewPolicy(MaxReleasesBehind: 3);
+bool accepted = policy.Accepts(releasesBehind: 2); // true
+```
+
+Record an update:
+
+```csharp
+var record = new UpdateAuditRecord("MyModule", installed, offered, DateTimeOffset.UtcNow);
+```
+
+## Open items
+
+- `IUpdateEntitlement` (a fail-open licence hook for Resibo) is not included. Its design question is still open (doc 84, question 5), so it waits for the owner.
+- The version-skew limit has no built-in value. Each operator sets it.
+
 ## Status
 
 Early extraction. The code moved from a consumer and keeps its behaviour, with two changes:
