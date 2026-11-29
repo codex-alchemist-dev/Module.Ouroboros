@@ -30,8 +30,15 @@ using Cdax.Ouroboros;
 var installed = UpdateVersion.Parse("1.2.0");
 var offered = UpdateVersion.Parse("1.3.0+a1b2c3d");
 
-bool newer = offered > installed;          // true; build metadata never changes precedence
-var decision = UpdateDecision.Decide(installed, offered, new Uri("https://example.invalid/pkg.zip"));
+bool newer = offered > installed; // true; build metadata never changes precedence
+
+var manifest = new UpdateManifest(
+    Version: "1.3.0+a1b2c3d",
+    PackageUrl: new Uri("https://updates.example.invalid/pkg-1.3.0.zip"),
+    Sha256Hex: "<64 hex characters>",
+    Signature: signatureBytes);
+UpdateDecision decision = UpdateDecision.Decide(installed, manifest);
+// decision.Apply is true only for a newer, parseable version at an HTTPS or loopback HTTP address.
 ```
 
 Let an operator-chosen channel and a maintenance window gate an update:
