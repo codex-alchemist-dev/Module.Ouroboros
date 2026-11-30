@@ -22,7 +22,7 @@ jobs:
         with:
           global-json-file: global.json
       - run: dotnet build Module.Ouroboros.slnx -c Release
-      - run: dotnet run --project tests/Module.Ouroboros.Tests -c Release
+      - run: dotnet test Module.Ouroboros.slnx -c Release
       - run: dotnet format Module.Ouroboros.slnx --verify-no-changes
 
   net12-preview:
