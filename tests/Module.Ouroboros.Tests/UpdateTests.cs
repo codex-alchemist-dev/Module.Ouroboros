@@ -178,6 +178,66 @@ public sealed class UpdateTests
         Assert.False(UpdateVerifier.Verify(manifest, "x"u8, new FakeVerifier(valid: true)));
     }
 
+    [Fact]
+    public void A_null_hash_fails_closed_instead_of_throwing()
+    {
+        var manifest = new UpdateManifest("0.2.0", Https, null!, [9]);
+
+        Assert.False(UpdateVerifier.Verify(manifest, "x"u8, new FakeVerifier(valid: true)));
+    }
+
+    [Fact]
+    public void A_relative_package_url_is_refused_not_thrown()
+    {
+        var manifest = new UpdateManifest("0.2.0", new Uri("relative/path.bin", UriKind.Relative), new string('a', 64), [1]);
+
+        var decision = UpdateDecision.Decide(UpdateVersion.Parse("0.1.0"), manifest);
+
+        Assert.False(decision.Apply);
+        Assert.Equal(UpdateRefusal.InsecureUrl, decision.Refusal);
+        Assert.False(UpdateDecision.IsSecureTransport(null!));
+    }
+
+    [Theory]
+    [InlineData("0.1.0-rc.10", "0.1.0-rc.2")]
+    [InlineData("0.1.0-beta.11", "0.1.0-beta.9")]
+    [InlineData("0.1.0-alpha.1.10", "0.1.0-alpha.1.2")]
+    public void A_numeric_pre_release_counter_compares_as_a_number_so_it_cannot_be_downgraded(string installed, string offered)
+    {
+        // SemVer 2.0 section 11: rc.2 is OLDER than rc.10 and must be refused.
+        var decision = UpdateDecision.Decide(UpdateVersion.Parse(installed), new UpdateManifest(offered, Https, new string('a', 64), [1]));
+
+        Assert.False(decision.Apply);
+        Assert.Equal(UpdateRefusal.NotNewer, decision.Refusal);
+    }
+
+    [Theory]
+    [InlineData("0.1.0-rc.2", "0.1.0-rc.10")]
+    [InlineData("0.1.0-rc.1", "0.1.0-rc.1.1")]
+    [InlineData("0.1.0-1", "0.1.0-alpha")]
+    [InlineData("0.1.0-rc.1", "0.1.0")]
+    public void A_newer_pre_release_is_offered(string installed, string offered)
+    {
+        var decision = UpdateDecision.Decide(UpdateVersion.Parse(installed), new UpdateManifest(offered, Https, new string('a', 64), [1]));
+
+        Assert.True(decision.Apply);
+    }
+
+    [Theory]
+    [InlineData("0.01.0")]
+    [InlineData("00.1.0")]
+    [InlineData("0.1.0-01")]
+    [InlineData("0.1.0-a..b")]
+    [InlineData("0.1.0-a b")]
+    [InlineData("99999999999.0.0")]
+    [InlineData("0.1.0-\u00e9")]
+    public void Leading_zeros_and_bad_pre_release_identifiers_are_invalid_versions(string text)
+    {
+        Assert.False(UpdateVersion.TryParse(text, out _));
+        Assert.Equal(UpdateRefusal.InvalidVersion,
+            UpdateDecision.Decide(UpdateVersion.Parse("0.1.0"), new UpdateManifest(text, Https, new string('a', 64), [1])).Refusal);
+    }
+
     private sealed class FakeVerifier(bool valid) : IUpdateSignatureVerifier
     {
         public int Calls { get; private set; }
